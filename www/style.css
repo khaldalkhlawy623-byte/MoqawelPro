@@ -46,3 +46,15 @@ button{box-shadow:0 2px 6px rgba(0,0,0,.12);transition:transform .1s}button:acti
 .card:has(.alogo) h1,.card:has(.alogo) h2,.card:has(.alogo) label{color:#fff}.card:has(.alogo) p{color:#cdd9f2}
 .card:has(.alogo) button:not(.s){background:#f2a900;color:#1b1400}.card:has(.alogo) button.s{color:#ffd35c;border-color:#ffd35c}.card:has(.alogo) .err{color:#ffb3b3}
 .alogo{filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
+
+.nav{padding:6px 8px calc(6px + env(safe-area-inset-bottom))}.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:0;font-size:11px;padding:4px 0;background:transparent;color:var(--mut);box-shadow:none}.nav button span{font-size:21px}.nav button.on{color:var(--pri);font-weight:800}
+[data-theme=dark] .nav button{color:var(--mut)!important}[data-theme=dark] .nav button.on{color:var(--pri)!important}
+.top{display:flex;justify-content:space-between;align-items:center}.top button{width:auto;margin:0 0 8px;padding:8px 18px;font-size:20px}
+.wc .rw{display:flex;justify-content:space-between;align-items:center;gap:8px}.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0;font-size:12px;color:var(--mut)}.mini b{display:block;font-size:14px;color:var(--tx)}
+.acts{display:flex;gap:8px}.acts button{margin:0;padding:10px}.seg{display:flex;gap:8px}.seg button{margin:0 0 12px}
+.st{width:auto;margin:0;padding:10px 20px}.st.p{background:var(--ok)}.st.h{background:#e0a100}.st.a{background:var(--bad)}.st:not(.p):not(.h):not(.a){background:var(--bg);color:var(--mut);border:1px dashed var(--bd);box-shadow:none}
+.ot{width:90px;padding:8px}.ov{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99;display:flex;align-items:center;justify-content:center}.ov img{max-width:100%;max-height:100%}
+.br{display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center;margin:8px 0;font-size:13px}.br div{background:var(--bg);border-radius:6px;height:10px;overflow:hidden}.br i{display:block;height:100%}
+.ent{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}.ent .ti{flex:1;min-width:0}.ent small{display:block}.x.ic{background:var(--pri)}
+.chips span.on{background:var(--acc);color:#1b1400;border-color:var(--acc)}.wc[data-pd],.wc[data-ec]{cursor:pointer}
+.kpis{grid-template-columns:1fr 1fr}@media(min-width:420px){.kpis{gap:12px}}
