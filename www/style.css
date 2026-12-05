@@ -75,3 +75,5 @@ button{box-shadow:0 2px 6px rgba(0,0,0,.12);transition:transform .1s}button:acti
 .amt{color:var(--pri);font-size:18px;direction:ltr}.tot .rw{display:flex;justify-content:space-between;padding:6px 0}.tot .big{font-size:19px;font-weight:800;border-top:1px solid var(--bd);margin-top:4px;padding-top:10px}
 .chip2{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:0 10px}.chip2.ok2{background:var(--ok);color:#fff;border-color:var(--ok)}.wide{width:100%}
 .ov.pv{display:block;overflow:auto;background:#222}.pvb{position:sticky;top:0;display:flex;gap:8px;padding:10px;background:#222;z-index:2}.pvb button{margin:0}.pvs{padding:0 8px 80px}.pvs img{width:100%;margin-bottom:10px;background:#fff}
+
+body{font-family:TDFont,"Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif}
