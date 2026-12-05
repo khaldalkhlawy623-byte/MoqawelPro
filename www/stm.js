@@ -12,7 +12,7 @@ V.stx=()=>{const c=calcS(STX);return`<div class="card"><h2>📄 #${STX.no}</h2>$
 const snapStx=()=>{STX.pid=$('x_pid').value;STX.date=$('x_date').value||today();STX.lang=$('x_lang').value;STX.disc=$('x_disc').value;STX.tax=$('x_tax').value;STX.prev=$('x_prev').value;STX.notes=$('x_notes').value;STX.issued=$('x_iss').checked;A.querySelectorAll('[data-k]').forEach(e=>{STX.items[+e.dataset.k][e.dataset.f]=e.value})};
 const liveStx=()=>{snapStx();const c=calcS(STX);c.it.forEach((v,k)=>{const e=$('am'+k);if(e)e.textContent=fm(v)});$('t_sub').textContent=fm(c.sub);$('t_dsc').textContent=fm(c.disc);$('t_tax').textContent=fm(c.tax);$('t_tot').textContent=fm(c.total);$('t_rem').textContent=fm(c.rem)};
 async function syncStm(s,c){const id='stm_'+s.id,ex=(await dbAll('led',1)).find(x=>x.id===id),p=D.p.find(x=>x.id===s.pid);
-if(s.issued&&c.total>0)await dbPut('led',mk('stm',{id,amount:c.total,pid:s.pid,cid:p?p.cid:null,date:s.date,sno:s.no,created_at:ex?ex.created_at:Date.now(),fx:{recv:c.total}}));else if(ex)await dbPut('led',{...ex,deleted:1,updated_at:Date.now()})}
+if(s.issued&&c.total>0)await dbPut('led',mk('stm',{id,amount:c.total,pid:s.pid,cid:p?p.cid:null,date:s.date,sno:s.no,ttl:t('sdTitle')+' #'+s.no,created_at:ex?ex.created_at:Date.now(),fx:{}}));else if(ex)await dbPut('led',{...ex,deleted:1,updated_at:Date.now()})}
 async function saveStm(){snapStx();if(!STX.pid)return'stNeedP';if(!STX.items.some(i=>i.d.trim()||num(i.q)))return'stNeedI';const s={...STX};delete s.isNew;
 if(STX.isNew){CFG.stSeq=Math.max(CFG.stSeq||0,STX.no);await kvSet('cfg',CFG)}
 s.items=s.items.filter(i=>i.d.trim()||num(i.q)||num(i.p));s.updated_at=Date.now();s.device_id=DEV;s.deleted=0;await dbPut('stm',s);await syncStm(s,calcS(s));STX.isNew=false;return null}
@@ -22,7 +22,7 @@ on('b4',async()=>{snapStx();STX.items.push({d:'',u:STX.items[STX.items.length-1]
 A.querySelectorAll('[data-xd]').forEach(b=>b.onclick=()=>{snapStx();if(STX.items.length>1)STX.items.splice(+b.dataset.xd,1);go('stx')});
 on('b1',async()=>{const r=await saveStm();if(r)return err(r);go('stl')});
 on('b5',async()=>{const r=await saveStm();if(r)return err(r);previewPdf(await drawStm(STX),STX)});
-on('b6',async()=>{if(!confirm(t('delC')))return;await dbPut('stm',{...STX,deleted:1});await syncStm({...STX,issued:false},calcS(STX));go('stl')})};
+on('b6',async()=>{if(!await ask(t('delC'),t('del'),1))return;await dbPut('stm',{...STX,deleted:1});await syncStm({...STX,issued:false},calcS(STX));go('stl')})};
 const loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 async function drawStm(s){const TL=await(await fetch('i18n/'+s.lang+'.json')).json(),tt=k=>TL[k]||k,rtl=s.lang!=='en',c=calcS(s),p=D.p.find(x=>x.id===s.pid)||{},cl=D.c.find(x=>x.id===p.cid)||{};
 const W=1240,HH=1754,M=70,CW=W-2*M,NAVY='#0b2a5b',GOLD='#f2a900',INK='#1d2b27',MUT='#6b7a75',F=s.lang==='en'?'"Segoe UI",Roboto,Arial,sans-serif':'"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif';

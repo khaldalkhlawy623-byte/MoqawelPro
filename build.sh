@@ -7,8 +7,8 @@ mkdir -p android/app/src/main/res/values-ar android/app/src/main/res/drawable
 cat > android/app/src/main/res/values-ar/strings.xml <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">تابي ديال</string>
-  <string name="title_activity_main">تابي ديال</string>
+  <string name="app_name">مقاول برو</string>
+  <string name="title_activity_main">مقاول برو</string>
 </resources>
 XML
 find android/app/src/main/res -name 'splash*.png' -delete

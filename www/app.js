@@ -68,14 +68,14 @@ return`<div class="hero"><div class="hg">${gr}</div><div class="hn">${esc(CFG.na
 async function go(n){cur=n;const a=acct();if(n==='start'&&a)cur=n=sessionStorage.getItem('in')?'home':'login';
 if(a&&sessionStorage.getItem('in')){if(!LIC.ready)try{await refreshLic()}catch(e){log(e)}if(ROLE()==='entry'&&!['home','att','form'].includes(n))cur=n='home';else if(!licOk()&&!['lic','bk','more','stor','settings','usr','aud'].includes(n))cur=n='lic'}
 if(n==='aud')try{AUD=(await dbAll('aud',1)).sort((x,y)=>y.ts-x.ts).slice(0,200)}catch(e){log(e)}
+if(a&&sessionStorage.getItem('in')&&!CFG.mig1)try{await migrate1()}catch(e){log(e)}
 if(a&&sessionStorage.getItem('in'))try{await loadD()}catch(e){log(e)}
 if(n==='home')try{BAL=await calc()}catch(e){log(e)}
 if(n==='start'&&!a)try{FOUND=await findBk()}catch(e){FOUND=null}
 if(n==='stor')try{STOR=await scan()}catch(e){log(e)}
-A.innerHTML=bar()+view(n)+(NAVOF[n]?nav2(NAVOF[n]):'');$('lg').value=L;
-$('lg').onchange=e=>setLang(e.target.value);$('th').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const sy=(pvN===n)?window.scrollY:0;pvN=n;A.innerHTML=view(n)+(NAVOF[n]?nav2(NAVOF[n]):'');document.body.classList.toggle('auth',AUTH.has(n));shell(n);window.scrollTo(0,sy);
 A.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g));
-const on=(i,f)=>{const x=$(i);if(x)x.onclick=()=>f().catch(e=>{log(e);})},err=m=>{$('e').textContent=t(m)};
+const on=(i,f)=>{const x=$(i);if(x)x.onclick=()=>f().catch(e=>{log(e);toast(String(e&&e.message||e),'err')})},err=m=>{$('e').textContent=t(m)};
 if(HD[n])HD[n](a,on,err);
 if(n==='start'){on('b1',async()=>go('reg'));on('b2',async()=>go('rest'));on('b3',async()=>{const r=await FS().readFile({path:ROOT+'/Backups/'+FOUND,directory:'DOCUMENTS',encoding:'utf8'});PRE=r.data;PREN=FOUND;go('rest')})}
 if(n==='reg')on('b1',async()=>{const u=$('u').value.trim(),p=$('p').value,pin=$('pin').value;
@@ -85,40 +85,31 @@ save({user:u,s,ph:await H(p,s),pinh:pin?await H(pin,s):null,rs:r,rh:await H(norm
 if(n==='rec'){on('b1',async()=>{try{await navigator.clipboard.writeText(tmp);$('b1').textContent=t('copied')}catch(e){log(e)}});
 on('b2',async()=>{location.href='https://wa.me/?text='+encodeURIComponent(tmp)});
 on('b3',async()=>{tmp=null;sessionStorage.setItem('in','1');go('settings')})}
-if(n==='login'){on('b1',async()=>{const h=await H($('p').value,a.s);if(h===a.ph||(a.pinh&&h===a.pinh)){sessionStorage.setItem('in','1');sessionStorage.setItem('role','admin');go('home')}else if(a.ent&&h===a.ent.h){sessionStorage.setItem('in','1');sessionStorage.setItem('role','entry');go('home')}else err('eBad')});on('b2',async()=>go('forgot'))}
+
 if(n==='forgot'){on('b1',async()=>{if($('p').value.length<6)return err('ePass');if(await H(norm($('c').value),a.rs)!==a.rh)return err('eCode');a.ph=await H($('p').value,a.s);save(a);sessionStorage.setItem('in','1');sessionStorage.setItem('role','admin');go('home')});on('b3',async()=>go('sup'));on('b2',async()=>go('start'))}
 if(n==='home'){on('b1',async()=>{sessionStorage.removeItem('in');sessionStorage.removeItem('role');go('start')});on('b2',async()=>go('wiz'));on('b4',async()=>go('bk'));on('b3',async()=>{CFG.skipped=true;await kvSet('cfg',CFG);go('home')})}
 if(n==='bk'){on('b2',async()=>go('settings'));on('b1',async()=>{const code=$('c').value;if(await H(norm(code),a.rs)!==a.rh)return err('eCode');
 const data={acct:a,cfg:CFG,acts:ACTS,led:await ledAll(),workers:await dbAll('workers',1),clients:await dbAll('clients',1),projects:await dbAll('projects',1),att:await dbAll('att',1),stm:await dbAll('stm',1),agr:await dbAll('agr',1),aud:await dbAll('aud',1),at:Date.now()};
 if($('ph')&&$('ph').checked&&FS()){data.photos={};for(const r of data.led)if(r.photo)try{data.photos[r.photo]=(await FS().readFile({path:r.photo,directory:'DATA'})).data}catch(e){log(e)}}
-const file=await pack(data,code),name='tabidiyal-backup-'+new Date().toISOString().slice(0,10)+'.mpb',P=window.Capacitor&&Capacitor.Plugins;
+const file=await pack(data,code),name='mokawelpro-backup-'+new Date().toISOString().slice(0,10)+'.mpb',P=window.Capacitor&&Capacitor.Plugins;
 let where='';if(FS()&&CFG.docsOk){try{await FS().writeFile({path:ROOT+'/Backups/'+name,data:file,directory:'DOCUMENTS',encoding:'utf8',recursive:true});where='Documents/'+ROOT+'/Backups'}catch(e){log(e)}}
 if(P&&P.Filesystem&&P.Share){const r=await P.Filesystem.writeFile({path:name,data:file,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:name,files:[r.uri]})}
 else{const u=document.createElement('a');u.href=URL.createObjectURL(new Blob([file]));u.download=name;u.click()}
-CFG.lastBackup=Date.now();await kvSet('cfg',CFG);const m=$('e');m.className='ok';m.textContent=t('bkOk')+' ('+data.led.length+')'+(data.led.length?'':' — '+t('bkEmpty'))+(where?' — '+t('bkSaved')+': '+where:'')})}
+CFG.lastBackup=Date.now();await kvSet('cfg',CFG);const m=$('e');m.className='ok';m.textContent=t('bkOk')+' ('+data.led.length+')'+(data.led.length?'':' — '+t('bkEmpty'))+(where?' — '+t('bkSaved')+': '+where:'');toast(t('bkOk'))})}
 if(n==='rest'){let RF=PRE;if(PRE){$('fn').textContent=PREN;PRE=null}on('b3',async()=>$('rf').click());$('rf').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;RF=await f.text();$('fn').textContent=f.name}catch(x){log(x)}};
 on('b2',async()=>go(a?'settings':'start'));
 on('b1',async()=>{if(!RF)return err('rNoFile');let d;try{d=await unpack(RF,$('c').value)}catch(x){log(x);return err('rBad')}
 const last=d.led.reduce((m,r)=>r.date>m?r.date:m,'');
-if(!confirm(`${t('rSum')}\n${t('rUser')}: ${d.acct.user}\n${t('rLed')}: ${d.led.length}\n${t('rAct')}: ${d.acts.length}\n${t('rLast')}: ${last||'—'}\n\n${t('rWarn')}`))return;
+if(!await ask(`${t('rSum')}\n${t('rUser')}: ${d.acct.user}\n${t('rLed')}: ${d.led.length}\n${t('rAct')}: ${d.acts.length}\n${t('rLast')}: ${last||'—'}\n\n${t('rWarn')}`))return;
 try{await applyBk(d)}catch(x){log(x);alert(t('rFail'));return}sessionStorage.removeItem('in');alert(t('rDone'));go('start')})}
 if(n==='stor'){on('b2',async()=>go('settings'));on('b1',async()=>{const f=FS();if(f){try{const r=await f.readdir({path:ROOT+'/temp',directory:'DATA'});for(const z of r.files||[])await f.deleteFile({path:ROOT+'/temp/'+z.name,directory:'DATA'})}catch(e){log(e)}}go('stor')})}
 if(n==='wiz'){on('b2',async()=>go('home'));on('b1',async()=>{if(CFG.opened)return go('home');const d0=$('wd').value;if(!d0)return err('wErrDate');
-const v={};['cash','bank','recv','debt'].forEach(k=>v[k]=num($('w_'+k).value));if(!confirm(t('wConfirm')))return;
+const v={};['cash','bank','recv','debt'].forEach(k=>v[k]=num($('w_'+k).value));if(!await ask(t('wConfirm')))return;
 const p=new Date(d0+'T00:00:00Z');p.setUTCDate(p.getUTCDate()-1);const day=p.toISOString().slice(0,10),now=Date.now();
 const rows=Object.keys(v).filter(k=>v[k]!==0).map(k=>({id:crypto.randomUUID(),date:day,type:'open',kind:k,acct:(k==='cash'||k==='bank')?k:null,party:k==='recv'?'client':k==='debt'?'supplier':null,amount:v[k],note:'',created_at:now,updated_at:now,device_id:DEV,deleted:0}));
 if(rows.length)await ledAdd(rows);CFG.opened=true;CFG.start=d0;await kvSet('cfg',CFG);go('home')})}
-if(n==='settings'){
-on('b5',async()=>go('bk'));on('b6',async()=>go('rest'));on('b7',async()=>go('stor'));
-on('b8',async()=>{const e3=$('e3'),h=await H($('op').value,a.s);e3.className='err';if(h!==a.ph&&h!==a.pinh)return e3.textContent=t('eBad');const np=$('np').value,pn=$('np2').value;if(!np&&!pn)return e3.textContent=t('cpNone');if(np&&np.length<6)return e3.textContent=t('ePass');if(pn&&!/^\d{4}$/.test(pn))return e3.textContent=t('ePin');if(np)a.ph=await H(np,a.s);if(pn)a.pinh=await H(pn,a.s);save(a);e3.className='ok';e3.textContent=t('cpOk')});
-A.querySelectorAll('[data-e]').forEach(c=>c.onclick=async()=>{const x=ACTS.find(y=>y.id===c.dataset.e),v=(prompt(t('aName'),x.n)||'').trim();if(!v)return;x.n=v;await kvSet('acts',ACTS);go('settings')});
-$('b4').onclick=()=>$('lf').click();
-$('lf').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;CFG.logo=await shrink(f);await kvSet('cfg',CFG);go('settings')}catch(x){log(x)}};
-on('b1',async()=>{CFG.name=$('n').value.trim();CFG.ph=$('ph').value.trim();CFG.ad=$('ad').value.trim();CFG.cu=$('cu').value;CFG.dc=+$('dc').value;await kvSet('cfg',CFG);okFlag=true;go('settings')});
-A.querySelectorAll('[data-a]').forEach(c=>c.onchange=async()=>{ACTS.find(x=>x.id===c.dataset.a).on=c.checked;await kvSet('acts',ACTS)});
-A.querySelectorAll('[data-d]').forEach(c=>c.onclick=async()=>{ACTS=ACTS.filter(x=>x.id!==c.dataset.d);await kvSet('acts',ACTS);go('settings')});
-on('b2',async()=>{const v=$('an').value.trim();if(!v)return;ACTS.push({id:'c'+Date.now(),n:v,u:$('au').value,on:true,custom:1});await kvSet('acts',ACTS);go('settings')})}}
-let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>12e4&&sessionStorage.getItem('in')){sessionStorage.removeItem('in');go('start')}});
+}
+let pvN='';let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>12e4&&sessionStorage.getItem('in')){sessionStorage.removeItem('in');go('start')}});
 (async()=>{setTheme(localStorage.getItem('theme')||'light');
 const d=()=>DEF.map(([k,u])=>({id:k,k,u,on:true}));
 try{CFG=(await kvGet('cfg'))||{cu:'SAR',dc:2};ACTS=(await kvGet('acts'))||d();if(!await kvGet('acts'))await kvSet('acts',ACTS)}catch(e){log(e);CFG={cu:'SAR',dc:2};ACTS=d()}
